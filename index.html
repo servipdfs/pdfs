@@ -752,11 +752,17 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
     </div>
 
     <!-- 11. PDF A MP3 (ESTILO NATURALREADER: VOCES CHICA/CHICO + MP3 AUTOMÁTICO) -->
+    <!-- 11. PDF A MP3 -->
     <div id="panel-mp3" class="tool-panel hidden flex-col gap-gutter-md">
-      <div class="flex flex-wrap items-center justify-between gap-gutter-sm">
-        <div>
-          <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-light-on-surface">PDF a MP3 · Lector de Voz Natural</h2>
-          <p class="font-body text-body-md text-light-on-surface-variant">Sube tu PDF, elige entre voces de chicas y chicos al estilo NaturalReader, escucha en vivo o descarga el MP3 automáticamente.</p>
+      <header class="flex flex-wrap items-center justify-between gap-gutter-md">
+        <div class="flex items-center gap-gutter-md">
+          <div class="w-12 h-12 rounded-md bg-tab-mp3 text-on-tab-mp3 flex items-center justify-center shadow-sm">
+            <span class="material-symbols-outlined text-headline-md">graphic_eq</span>
+          </div>
+          <div>
+            <h2 class="font-headline text-headline-md text-light-on-surface">PDF a MP3 · Lector de Voz</h2>
+            <p class="font-body text-body-md text-light-on-surface-variant">Escucha en vivo con la voz del sistema o descarga MP3 reales con voces neuronales en español.</p>
+          </div>
         </div>
         <div class="flex items-center gap-gutter-xs">
           <button type="button" id="mp3DemoTextBtn" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-full bg-light-surface-container text-light-on-surface font-label text-label-sm hover:bg-light-surface-container-high">
@@ -766,7 +772,92 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
             <span class="material-symbols-outlined text-body-md">delete_sweep</span>Limpiar
           </button>
         </div>
+      </header>
+
+      <!-- Zona de carga PDF/TXT -->
+      <div id="mp3DropZone" class="relative rounded-lg border-2 border-dashed border-light-primary/40 bg-light-surface/90 p-gutter-md flex flex-col sm:flex-row items-center justify-between gap-gutter-md transition-colors hover:bg-light-surface">
+        <div class="flex items-center gap-gutter-sm text-left">
+          <div class="w-12 h-12 rounded-lg bg-tab-mp3 text-on-tab-mp3 flex items-center justify-center shrink-0">
+            <span class="material-symbols-outlined text-headline-md">picture_as_pdf</span>
+          </div>
+          <div>
+            <p class="font-title text-title-md text-light-on-surface">Adjunta o arrastra tu PDF o TXT</p>
+            <p id="mp3FileInfo" class="font-body text-body-md text-light-on-surface-variant">Ningún archivo seleccionado</p>
+          </div>
+        </div>
+        <label for="mp3Pdf" class="px-4 py-2.5 rounded-full bg-light-primary text-light-on-primary font-label text-label-lg inline-flex items-center gap-1.5 shrink-0 cursor-pointer hover:opacity-90">
+          <span class="material-symbols-outlined text-title-md">upload_file</span>Explorar
+        </label>
+        <input type="file" id="mp3Pdf" accept=".pdf,.txt,application/pdf,text/plain" autocomplete="off" class="file-input">
       </div>
+
+      <!-- Selector de voz para descarga MP3 -->
+      <div class="rounded-lg bg-light-surface/90 border border-light-outline-variant/60 p-gutter-md flex flex-col gap-gutter-sm">
+        <label for="mp3VoiceSelect" class="font-label text-label-lg text-light-on-surface">Voz para descarga MP3 (neuronales en español)</label>
+        <select id="mp3VoiceSelect" class="w-full rounded-lg bg-light-surface-container-lowest border border-light-outline-variant px-3 py-2 font-body text-body-md text-light-on-surface">
+          <optgroup label="♀ Mujeres en español">
+            <option value="Lucia">Lucía (España) — femenina</option>
+            <option value="Conchita">Conchita (España) — femenina</option>
+            <option value="Mia">Mía (México) — femenina</option>
+            <option value="Penelope">Penélope (US Latina) — femenina</option>
+            <option value="Lupe">Lupe (US Latina) — femenina</option>
+          </optgroup>
+          <optgroup label="♂ Hombres en español">
+            <option value="Enrique">Enrique (España) — masculino</option>
+            <option value="Miguel">Miguel (US Latino) — masculino</option>
+          </optgroup>
+        </select>
+        <p class="font-body text-label-sm text-light-on-surface-variant">La velocidad y el tono aplican a la reproducción en vivo. El MP3 descargado se genera a velocidad natural.</p>
+      </div>
+
+      <!-- Controles de reproducción en vivo -->
+      <div class="rounded-lg bg-light-surface/90 border border-light-outline-variant/60 p-gutter-md flex flex-col gap-gutter-sm">
+        <div class="flex flex-wrap items-center gap-1.5">
+          <button type="button" id="btnMp3Play" class="px-4 py-2 rounded-full bg-tab-mp3 text-on-tab-mp3 font-label text-label-lg inline-flex items-center gap-1.5 hover:opacity-90">
+            <span class="material-symbols-outlined text-title-md">play_arrow</span>Escuchar (voz del sistema)
+          </button>
+          <button type="button" id="btnMp3Pause" class="px-3.5 py-2 rounded-full bg-light-surface-container text-light-on-surface font-label text-label-sm inline-flex items-center gap-1 hover:bg-light-surface-container-high">
+            <span class="material-symbols-outlined text-body-md">pause</span>Pausar / Seguir
+          </button>
+          <button type="button" id="btnMp3Stop" class="px-3.5 py-2 rounded-full bg-light-error-container text-light-on-error-container font-label text-label-sm inline-flex items-center gap-1 hover:opacity-90">
+            <span class="material-symbols-outlined text-body-md">stop</span>Detener
+          </button>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-gutter-sm">
+          <div>
+            <label for="mp3RateRange" class="block font-label text-label-sm text-light-on-surface-variant">Velocidad (en vivo): <span id="mp3RateVal">1.0x</span></label>
+            <input id="mp3RateRange" type="range" min="0.5" max="2" step="0.1" value="1.0" class="w-full accent-light-primary">
+          </div>
+          <div>
+            <label for="mp3PitchRange" class="block font-label text-label-sm text-light-on-surface-variant">Tono (en vivo): <span id="mp3PitchVal">1.0</span></label>
+            <input id="mp3PitchRange" type="range" min="0.5" max="2" step="0.1" value="1.0" class="w-full accent-light-primary">
+          </div>
+        </div>
+      </div>
+
+      <!-- Texto -->
+      <div>
+        <div class="flex items-center justify-between mb-1">
+          <label for="mp3TextPreview" class="font-label text-label-sm text-light-on-surface-variant">Texto del documento (editable)</label>
+          <span id="mp3WordCount" class="font-label text-label-sm text-light-on-surface-variant">0 palabras</span>
+        </div>
+        <textarea id="mp3TextPreview" rows="6" placeholder="El texto del PDF aparecerá aquí automáticamente. También puedes escribir o pegar cualquier texto..." class="w-full rounded-md border border-light-outline-variant bg-light-surface px-3 py-2 font-body text-body-md text-light-on-surface"></textarea>
+      </div>
+
+      <!-- Progreso -->
+      <div class="rounded-lg bg-light-surface/90 p-gutter-sm border border-light-outline-variant/60">
+        <div class="flex justify-between font-label text-label-sm mb-1"><span id="statusMp3">Listo</span><span id="pctMp3">0%</span></div>
+        <div class="w-full h-2 rounded-full bg-light-surface-container-high overflow-hidden"><div id="progMp3" class="h-full bg-light-primary transition-all" style="width:0%"></div></div>
+      </div>
+
+      <!-- Acciones -->
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-gutter-sm">
+        <button type="button" id="btnMp3_wa" class="py-3 px-gutter-md rounded-full bg-success text-on-success font-label text-label-lg flex items-center justify-center gap-gutter-xs"><span class="material-symbols-outlined text-title-md">chat</span>Enviar MP3 por WhatsApp</button>
+        <button type="button" id="btnMp3_dl" class="py-3 px-gutter-md rounded-full bg-light-primary text-light-on-primary font-label text-label-lg flex items-center justify-center gap-gutter-xs"><span class="material-symbols-outlined text-title-md">download</span>Descargar MP3</button>
+        <button type="button" id="btnMp3_em" class="py-3 px-gutter-md rounded-full bg-light-inverse-surface text-light-inverse-on-surface font-label text-label-lg flex items-center justify-center gap-gutter-xs"><span class="material-symbols-outlined text-title-md">mail</span>Enviar por Email</button>
+      </div>
+    </div>
+    
 
       <!-- Zona de carga PDF (clic + botón explorar + arrastrar y soltar) -->
       <div id="mp3DropZone" class="relative rounded-lg border-2 border-dashed border-light-primary/40 bg-light-surface/90 p-gutter-md flex flex-col sm:flex-row items-center justify-between gap-gutter-md transition-colors hover:bg-light-surface">
@@ -2021,454 +2112,179 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
     // ============================================================
     // 11. PDF A MP3 (ESTILO NATURALREADER: VOCES CHICA/CHICO + MP3 AUTOMÁTICO)
     // ============================================================
-    const CURATED_VOICES = [
-      { id: 'lucia', name: 'Lucía', gender: 'female', lang: 'es-ES', badge: 'Chica · ES-ES', desc: 'Cálida y amigable · Lectura natural', pitch: 1.05, rate: 1.0, slot: 0, mespeakVoice: 'es', mespeakVariant: 'f3', match: /lucia|lucía|elvira|helena|conchita/i },
-      { id: 'elvira', name: 'Elvira', gender: 'female', lang: 'es-ES', badge: 'Chica · ES-ES', desc: 'Grave y profesional · Documentos', pitch: 0.90, rate: 0.96, slot: 1, mespeakVoice: 'es', mespeakVariant: 'f2', match: /elvira|carmen|paloma|monica|mónica/i },
-      { id: 'sofia', name: 'Sofía', gender: 'female', lang: 'es-MX', badge: 'Chica · ES-MX', desc: 'Aguda y expresiva · Narrativa', pitch: 1.24, rate: 1.02, slot: 2, mespeakVoice: 'es-la', mespeakVariant: 'f3', match: /dalia|paulina|sabina|sofia|sofía|mia/i },
-      { id: 'valentina', name: 'Valentina', gender: 'female', lang: 'es-AR', badge: 'Chica · ES-AR', desc: 'Juvenil y alegre · Podcasts', pitch: 1.36, rate: 1.08, slot: 3, mespeakVoice: 'es-la', mespeakVariant: 'f4', match: /elena|catalina|valentina|salome|salomé/i },
-      { id: 'camila', name: 'Camila', gender: 'female', lang: 'es-CO', badge: 'Chica · ES-CO', desc: 'Dulce y pausada · Estudio', pitch: 1.15, rate: 0.88, slot: 4, mespeakVoice: 'es-la', mespeakVariant: 'f1', match: /salome|salomé|camila|soledad/i },
-      { id: 'paula', name: 'Paula', gender: 'female', lang: 'es-ES', badge: 'Chica · ES-ES', desc: 'Viva y rápida · Noticias', pitch: 1.28, rate: 1.18, slot: 5, mespeakVoice: 'es', mespeakVariant: 'f4', match: /laura|paula|estela/i },
-      { id: 'emma', name: 'Emma', gender: 'female', lang: 'en-US', badge: 'Chica · EN-US', desc: 'Natural americana · Audiolibros', pitch: 1.10, rate: 1.0, slot: 0, mespeakVoice: 'en/en-us', mespeakVariant: 'f3', match: /jenny|aria|samantha|zira|emma|ava/i },
-      { id: 'claire', name: 'Claire', gender: 'female', lang: 'en-GB', badge: 'Chica · EN-GB', desc: 'Británica elegante · Formal', pitch: 0.96, rate: 0.94, slot: 1, mespeakVoice: 'en/en', mespeakVariant: 'f2', match: /libby|sonia|hazel|kate|serena/i },
-      { id: 'alvaro', name: 'Álvaro', gender: 'male', lang: 'es-ES', badge: 'Chico · ES-ES', desc: 'Serena y firme · Locución', pitch: 0.82, rate: 1.0, slot: 0, mespeakVoice: 'es', mespeakVariant: 'm3', match: /alvaro|álvaro|jorge|pablo|enrique/i },
-      { id: 'mateo', name: 'Mateo', gender: 'male', lang: 'es-ES', badge: 'Chico · ES-ES', desc: 'Natural y cercana · Explicativa', pitch: 0.95, rate: 1.04, slot: 1, mespeakVoice: 'es', mespeakVariant: 'm2', match: /mateo|diego|raul|raúl|arnau/i },
-      { id: 'diego', name: 'Diego', gender: 'male', lang: 'es-MX', badge: 'Chico · ES-MX', desc: 'Cálida y clara · Formación', pitch: 0.88, rate: 0.96, slot: 2, mespeakVoice: 'es-la', mespeakVariant: 'm3', match: /jorge|diego|carlos|alonso/i },
-      { id: 'carlos', name: 'Carlos', gender: 'male', lang: 'es-AR', badge: 'Chico · ES-AR', desc: 'Muy grave · Documental', pitch: 0.68, rate: 0.90, slot: 3, mespeakVoice: 'es-la', mespeakVariant: 'm1', match: /tomas|tomás|carlos|emilio/i },
-      { id: 'javier', name: 'Javier', gender: 'male', lang: 'es-ES', badge: 'Chico · ES-ES', desc: 'Ágil y moderna · Resúmenes', pitch: 1.04, rate: 1.15, slot: 4, mespeakVoice: 'es', mespeakVariant: 'm4', match: /javier|manuel|sergio/i },
-      { id: 'lucas', name: 'Lucas', gender: 'male', lang: 'es-CO', badge: 'Chico · ES-CO', desc: 'Amable y equilibrada · Guías', pitch: 0.76, rate: 1.0, slot: 5, mespeakVoice: 'es-la', mespeakVariant: 'm2', match: /gonzalo|lucas|sebastian/i },
-      { id: 'liam', name: 'Liam', gender: 'male', lang: 'en-US', badge: 'Chico · EN-US', desc: 'Americana clara · Negocios', pitch: 0.85, rate: 1.0, slot: 0, mespeakVoice: 'en/en-us', mespeakVariant: 'm3', match: /guy|andrew|david|mark|liam/i },
-      { id: 'daniel', name: 'Daniel', gender: 'male', lang: 'en-GB', badge: 'Chico · EN-GB', desc: 'Británica clásica · Lectura', pitch: 0.74, rate: 0.95, slot: 1, mespeakVoice: 'en/en', mespeakVariant: 'm1', match: /daniel|ryan|george|oliver/i }
-    ];
-
-    let mp3SystemVoices = [];
-    let mp3SelectedVoice = CURATED_VOICES[0];
-    let mp3VoiceFilter = 'all';
-    let mp3VoiceQuery = '';
-    let mp3PlaybackCancelled = false;
-    let mp3MeSpeakReady = false;
-    const mp3LoadedVoices = new Set();
-
-    function refreshSystemVoices() {
-      if ('speechSynthesis' in window) {
-        mp3SystemVoices = window.speechSynthesis.getVoices() || [];
-      }
-      renderVoiceGrid();
-    }
-    if ('speechSynthesis' in window) {
-      refreshSystemVoices();
-      window.speechSynthesis.onvoiceschanged = refreshSystemVoices;
-    }
-
-    function resolveBrowserVoice(preset) {
-      if (!mp3SystemVoices.length) return null;
-      const langPrefix = preset.lang.split('-')[0].toLowerCase();
-      const langVoices = mp3SystemVoices.filter((v) => v.lang.toLowerCase().startsWith(langPrefix));
-      const exactLocale = langVoices.filter((v) => v.lang.toLowerCase() === preset.lang.toLowerCase());
-      const genderHint = preset.gender === 'female'
-        ? /female|mujer|elvira|helena|laura|lucia|monica|paulina|sabina|sofia|dalia|aria|jenny|zira|samantha|natural/i
-        : /male|hombre|alvaro|jorge|pablo|diego|carlos|tomas|david|guy|daniel|ryan/i;
-      const byName = exactLocale.find((v) => preset.match.test(v.name)) || langVoices.find((v) => preset.match.test(v.name));
-      if (byName) return byName;
-      const genderPool = langVoices.filter((v) => genderHint.test(v.name));
-      if (genderPool.length) return genderPool[(preset.slot || 0) % genderPool.length];
-      if (exactLocale.length) return exactLocale[(preset.slot || 0) % exactLocale.length];
-      if (langVoices.length) return langVoices[(preset.slot || 0) % langVoices.length];
-      return mp3SystemVoices[0];
-    }
-
-    function selectVoicePreset(preset) {
-      mp3SelectedVoice = preset;
-      if ($('mp3ActiveAvatar')) {
-        $('mp3ActiveAvatar').textContent = preset.name.charAt(0).toUpperCase();
-        $('mp3ActiveAvatar').className = `w-10 h-10 rounded-full font-headline text-title-md flex items-center justify-center shrink-0 ${preset.gender === 'female' ? 'bg-tab-mp3 text-on-tab-mp3' : 'bg-tab-ppt text-on-tab-ppt'}`;
-      }
-      if ($('mp3ActiveVoiceName')) $('mp3ActiveVoiceName').textContent = preset.name;
-      if ($('mp3ActiveVoiceBadge')) {
-        $('mp3ActiveVoiceBadge').textContent = preset.badge;
-        $('mp3ActiveVoiceBadge').className = `px-2 py-0.5 rounded-full font-label text-label-sm ${preset.gender === 'female' ? 'bg-tab-mp3 text-on-tab-mp3' : 'bg-tab-ppt text-on-tab-ppt'}`;
-      }
-      if ($('mp3ActiveVoiceDesc')) $('mp3ActiveVoiceDesc').textContent = preset.desc;
-      if ($('mp3RateRange')) {
-        $('mp3RateRange').value = String(preset.rate);
-        if ($('mp3RateVal')) $('mp3RateVal').textContent = `${preset.rate.toFixed(2).replace(/\.00$/, '.0')}x`;
-      }
-      if ($('mp3PitchRange')) {
-        $('mp3PitchRange').value = String(preset.pitch);
-        if ($('mp3PitchVal')) $('mp3PitchVal').textContent = preset.pitch.toFixed(2);
-      }
-      renderVoiceGrid();
-    }
-
-    function renderVoiceGrid() {
-      const gridEl = $('mp3VoiceGrid');
-      if (!gridEl) return;
-      const q = mp3VoiceQuery.trim().toLowerCase();
-      const filtered = CURATED_VOICES.filter((v) => {
-        if (mp3VoiceFilter === 'female' && v.gender !== 'female') return false;
-        if (mp3VoiceFilter === 'male' && v.gender !== 'male') return false;
-        if (mp3VoiceFilter === 'es' && !v.lang.toLowerCase().startsWith('es')) return false;
-        if (mp3VoiceFilter === 'en' && v.lang.toLowerCase().startsWith('es')) return false;
-        if (q && !(`${v.name} ${v.badge} ${v.desc}`.toLowerCase().includes(q))) return false;
-        return true;
-      });
-      gridEl.innerHTML = '';
-      if (!filtered.length) {
-        gridEl.innerHTML = '<p class="col-span-full font-body text-label-sm text-light-on-surface-variant py-2 text-center">No hay voces que coincidan con ese filtro.</p>';
-        return;
-      }
-      filtered.forEach((v) => {
-        const isSelected = mp3SelectedVoice.id === v.id;
-        const card = document.createElement('div');
-        card.className = `rounded-lg border p-2.5 flex items-center justify-between gap-2 cursor-pointer transition-all ${isSelected ? 'border-light-primary bg-light-primary/10 ring-1 ring-light-primary' : 'border-light-outline-variant/60 bg-light-surface hover:bg-light-surface-container-low'}`;
-        card.innerHTML = `
-          <div class="flex items-center gap-2 min-w-0">
-            <div class="w-8 h-8 rounded-full flex items-center justify-center font-label text-label-sm shrink-0 ${v.gender === 'female' ? 'bg-tab-mp3 text-on-tab-mp3' : 'bg-tab-ppt text-on-tab-ppt'}">${v.name.charAt(0)}</div>
-            <div class="min-w-0">
-              <div class="flex items-center gap-1">
-                <span class="font-title text-label-lg text-light-on-surface truncate">${v.name}</span>
-                <span class="font-label text-label-sm text-light-on-surface-variant">${v.lang}</span>
-              </div>
-              <p class="font-body text-label-sm text-light-on-surface-variant truncate">${v.gender === 'female' ? 'Chica' : 'Chico'} · ${v.desc.split('·')[0].trim()}</p>
-            </div>
-          </div>
-          <button type="button" title="Probar voz" class="preview-voice-btn w-7 h-7 rounded-full bg-light-surface-container text-light-on-surface flex items-center justify-center shrink-0 hover:bg-light-primary hover:text-light-on-primary">
-            <span class="material-symbols-outlined text-body-md">volume_up</span>
-          </button>
-        `;
-        card.addEventListener('click', (ev) => {
-          if (ev.target.closest('.preview-voice-btn')) {
-            ev.stopPropagation();
-            selectVoicePreset(v);
-            const sample = v.lang.startsWith('es')
-              ? `Hola, soy ${v.name}. Así suena mi voz leyendo tu documento PDF.`
-              : `Hello, I am ${v.name}. This is how my voice sounds reading your PDF.`;
-            speakTextWithSelectedVoice(sample);
-            return;
-          }
-          selectVoicePreset(v);
-        });
-        gridEl.appendChild(card);
-      });
-    }
-
-    document.querySelectorAll('.voice-filter-btn').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        mp3VoiceFilter = btn.dataset.vfilter || 'all';
-        document.querySelectorAll('.voice-filter-btn').forEach((b) => {
-          const active = b.dataset.vfilter === mp3VoiceFilter;
-          b.className = `voice-filter-btn px-2.5 py-1 rounded-full font-label text-label-sm ${active ? 'bg-light-primary text-light-on-primary' : 'bg-light-surface-container text-light-on-surface'}`;
-        });
-        renderVoiceGrid();
-      });
-    });
-
-    $('mp3VoiceSearch')?.addEventListener('input', (e) => {
-      mp3VoiceQuery = e.target.value || '';
-      renderVoiceGrid();
-    });
-
-    $('toggleVoiceMenuBtn')?.addEventListener('click', () => {
-      const menu = $('mp3VoiceMenu');
-      if (!menu) return;
-      const hidden = menu.classList.toggle('hidden');
-      if ($('toggleVoiceMenuLabel')) {
-        $('toggleVoiceMenuLabel').textContent = hidden ? 'Elegir voz (16+ voces)' : 'Ocultar catálogo';
-      }
-    });
+       // ============================================================
+    // 11. PDF A MP3 (preview con speechSynthesis + descarga con Polly/StreamElements)
+    // ============================================================
+    let mp3IsPaused = false;
 
     function updateMp3WordCount() {
       const txt = ($('mp3TextPreview')?.value || '').trim();
-      const words = txt ? txt.split(/\s+/).length : 0;
-      if ($('mp3WordCount')) $('mp3WordCount').textContent = `${words} palabras`;
+      const n = txt ? txt.split(/\s+/).length : 0;
+      if ($('mp3WordCount')) $('mp3WordCount').textContent = `${n} palabra${n === 1 ? '' : 's'}`;
     }
-    $('mp3TextPreview')?.addEventListener('input', updateMp3WordCount);
 
-    $('mp3RateRange')?.addEventListener('input', (e) => {
-      if ($('mp3RateVal')) $('mp3RateVal').textContent = `${Number(e.target.value).toFixed(2).replace(/\.00$/, '.0')}x`;
-    });
-    $('mp3PitchRange')?.addEventListener('input', (e) => {
-      if ($('mp3PitchVal')) $('mp3PitchVal').textContent = Number(e.target.value).toFixed(2);
-    });
+    async function extractPdfTextForMp3(file) {
+      if (typeof pdfjsLib === 'undefined') throw new Error('pdf.js no disponible');
+      const pdf = await pdfjsLib.getDocument({ data: new Uint8Array(await file.arrayBuffer()) }).promise;
+      let out = '';
+      for (let i = 1; i <= pdf.numPages; i++) {
+        const page = await pdf.getPage(i);
+        const content = await page.getTextContent();
+        out += content.items.map((it) => it.str).join(' ') + '\n\n';
+        setToolProgress('progMp3', 'pctMp3', 'statusMp3', (i / pdf.numPages) * 90, `Extrayendo texto (${i}/${pdf.numPages})...`);
+      }
+      return out.trim();
+    }
 
-    $('mp3DemoTextBtn')?.addEventListener('click', () => {
-      const demo = 'Bienvenidos a ServiPDF Pro. Este es un texto de prueba para escuchar cómo leen las voces naturales de chicas y chicos directamente en tu navegador, sin subir ningún archivo a servidores externos.';
-      if ($('mp3TextPreview')) $('mp3TextPreview').value = demo;
-      if ($('mp3FileInfo')) $('mp3FileInfo').textContent = 'Texto de prueba cargado';
-      updateMp3WordCount();
-      setToolProgress('progMp3', 'pctMp3', 'statusMp3', 100, 'Texto de prueba listo para escuchar o descargar MP3');
-    });
-
-    $('clearMp3Btn')?.addEventListener('click', () => {
-      mp3File = null;
-      mp3ExtractedText = '';
-      if ($('mp3Pdf')) $('mp3Pdf').value = '';
-      if ($('mp3FileInfo')) $('mp3FileInfo').textContent = 'Ningún archivo seleccionado — el texto se volcará abajo automáticamente';
-      if ($('mp3TextPreview')) $('mp3TextPreview').value = '';
-      updateMp3WordCount();
-      if ('speechSynthesis' in window) window.speechSynthesis.cancel();
-      setToolProgress('progMp3', 'pctMp3', 'statusMp3', 0, 'Listo');
-    });
-
-    async function handleMp3File(file) {
+    setupDropZone('mp3DropZone', 'mp3Pdf', async (files) => {
+      const file = files[0];
       if (!file) return;
-      const isPdf = file.type === 'application/pdf' || /\.pdf$/i.test(file.name);
-      const isTxt = file.type.startsWith('text/') || /\.txt$/i.test(file.name);
-      if (!isPdf && !isTxt) {
-        setToolProgress('progMp3', 'pctMp3', 'statusMp3', 0, 'Formato no compatible: selecciona un .pdf o .txt');
-        return;
-      }
       mp3File = file;
-      $('mp3FileInfo').textContent = `${file.name} (${formatBytes(file.size)})`;
-      setToolProgress('progMp3', 'pctMp3', 'statusMp3', 15, 'Extrayendo texto del documento...');
-
+      $('mp3FileInfo').textContent = `${file.name} (${(file.size / 1024).toFixed(1)} KB)`;
       try {
-        if (isTxt) {
-          mp3ExtractedText = (await file.text()).trim();
-          $('mp3TextPreview').value = mp3ExtractedText;
-          updateMp3WordCount();
-          setToolProgress('progMp3', 'pctMp3', 'statusMp3', 100, 'Texto cargado correctamente');
-          return;
-        }
-        if (typeof pdfjsLib === 'undefined') {
-          throw new Error('El lector PDF aún se está cargando.');
-        }
-        const buf = await file.arrayBuffer();
-        let pdf;
-        try {
-          pdf = await pdfjsLib.getDocument({ data: new Uint8Array(buf) }).promise;
-        } catch (workerErr) {
-          pdf = await pdfjsLib.getDocument({ data: new Uint8Array(buf), disableWorker: true }).promise;
-        }
-        const pagesText = [];
-        for (let i = 1; i <= pdf.numPages; i++) {
-          const page = await pdf.getPage(i);
-          const tc = await page.getTextContent();
-          const line = tc.items.map((it) => it.str).join(' ').replace(/\s+/g, ' ').trim();
-          if (line) pagesText.push(line);
-          setToolProgress('progMp3', 'pctMp3', 'statusMp3', 15 + Math.round((i / pdf.numPages) * 80), `Volcando página ${i} de ${pdf.numPages}...`);
-        }
-        mp3ExtractedText = pagesText.join('\n\n');
-        $('mp3TextPreview').value = mp3ExtractedText;
-        updateMp3WordCount();
-        if (mp3ExtractedText) {
-          setToolProgress('progMp3', 'pctMp3', 'statusMp3', 100, `Texto volcado (${pdf.numPages} páginas)`);
+        if (file.name.toLowerCase().endsWith('.pdf')) {
+          const text = await extractPdfTextForMp3(file);
+          $('mp3TextPreview').value = text;
+          setToolProgress('progMp3', 'pctMp3', 'statusMp3', 100, `Texto extraído (${text.split(/\s+/).filter(Boolean).length} palabras)`);
         } else {
-          setToolProgress('progMp3', 'pctMp3', 'statusMp3', 100, 'PDF escaneado sin capa de texto (puedes pegar texto manualmente)');
+          $('mp3TextPreview').value = await file.text();
+          setToolProgress('progMp3', 'pctMp3', 'statusMp3', 100, 'Texto cargado');
         }
-      } catch (err) {
-        setToolProgress('progMp3', 'pctMp3', 'statusMp3', 0, `Error al leer el PDF: ${err?.message || 'archivo no válido'}`);
+        updateMp3WordCount();
+      } catch (e) {
+        setToolProgress('progMp3', 'pctMp3', 'statusMp3', 0, `Error: ${e.message}`);
       }
-    }
-
-    setupDropZone('mp3DropZone', 'mp3Pdf', (files) => {
-      const file = files?.[0];
-      if (file) handleMp3File(file);
-      setTimeout(() => { if ($('mp3Pdf')) $('mp3Pdf').value = ''; }, 300);
     });
 
-    function splitTextIntoSpeechChunks(text, maxLen = 220) {
-      const clean = text.replace(/\s+/g, ' ').trim();
-      if (!clean) return [];
-      const sentences = clean.match(/[^.!?]+[.!?]*\s*/g) || [clean];
-      const chunks = [];
-      let current = '';
-      for (const s of sentences) {
-        if ((current + s).length > maxLen && current) {
-          chunks.push(current.trim());
-          current = s;
-        } else {
-          current += s;
-        }
-      }
-      if (current.trim()) chunks.push(current.trim());
-      return chunks;
-    }
+    $('mp3TextPreview')?.addEventListener('input', updateMp3WordCount);
+    $('mp3RateRange')?.addEventListener('input', (e) => { if ($('mp3RateVal')) $('mp3RateVal').textContent = `${parseFloat(e.target.value).toFixed(1)}x`; });
+    $('mp3PitchRange')?.addEventListener('input', (e) => { if ($('mp3PitchVal')) $('mp3PitchVal').textContent = parseFloat(e.target.value).toFixed(1); });
 
-    function speakTextWithSelectedVoice(text, onProgress) {
-      return new Promise((resolve, reject) => {
-        if (!('speechSynthesis' in window)) {
-          reject(new Error('Tu navegador no soporta síntesis de voz.'));
-          return;
-        }
-        window.speechSynthesis.cancel();
-        mp3PlaybackCancelled = false;
-        const chunks = splitTextIntoSpeechChunks(text);
-        if (!chunks.length) { resolve(); return; }
-
-        const browserVoice = resolveBrowserVoice(mp3SelectedVoice);
-        const rate = Number($('mp3RateRange')?.value || mp3SelectedVoice.rate || 1.0);
-        const pitch = Number($('mp3PitchRange')?.value || mp3SelectedVoice.pitch || 1.05);
-
-        let i = 0;
-        const next = () => {
-          if (mp3PlaybackCancelled || i >= chunks.length) { resolve(); return; }
-          const utter = new SpeechSynthesisUtterance(chunks[i]);
-          if (browserVoice) { utter.voice = browserVoice; utter.lang = browserVoice.lang; }
-          else { utter.lang = mp3SelectedVoice.lang; }
-          utter.rate = rate;
-          utter.pitch = pitch;
-          utter.onend = () => {
-            i += 1;
-            if (onProgress) onProgress(Math.round((i / chunks.length) * 100), i, chunks.length);
-            next();
-          };
-          utter.onerror = (ev) => {
-            if (ev.error === 'canceled' || ev.error === 'interrupted') resolve();
-            else reject(new Error(ev.error || 'Error de voz'));
-          };
-          window.speechSynthesis.speak(utter);
-        };
-        next();
-      });
-    }
-
-    $('btnMp3Play')?.addEventListener('click', async () => {
+    // --- Reproducción en vivo (speechSynthesis) ---
+    $('btnMp3Play')?.addEventListener('click', () => {
       const text = ($('mp3TextPreview')?.value || '').trim();
-      if (!text) {
-        setToolProgress('progMp3', 'pctMp3', 'statusMp3', 0, 'Sube un PDF o pulsa "Texto de prueba" primero');
+      if (!text) { $('statusMp3').textContent = 'Añade texto o un PDF primero.'; return; }
+      if (!('speechSynthesis' in window)) { $('statusMp3').textContent = 'Tu navegador no soporta síntesis de voz.'; return; }
+
+      if (mp3IsPaused && window.speechSynthesis.paused) {
+        window.speechSynthesis.resume();
+        mp3IsPaused = false;
+        $('statusMp3').textContent = 'Reproduciendo...';
         return;
       }
-      setToolProgress('progMp3', 'pctMp3', 'statusMp3', 5, `Leyendo con la voz de ${mp3SelectedVoice.name}...`);
-      try {
-        await speakTextWithSelectedVoice(text, (pct, cur, total) => {
-          setToolProgress('progMp3', 'pctMp3', 'statusMp3', pct, `Leyendo (${mp3SelectedVoice.name}) · ${cur}/${total}...`);
-        });
-        if (!mp3PlaybackCancelled) setToolProgress('progMp3', 'pctMp3', 'statusMp3', 100, 'Lectura finalizada');
-      } catch (err) {
-        setToolProgress('progMp3', 'pctMp3', 'statusMp3', 0, 'No se pudo iniciar la lectura de voz');
-      }
+
+      window.speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(text);
+      u.lang = 'es-ES';
+      u.rate = parseFloat($('mp3RateRange')?.value || '1');
+      u.pitch = parseFloat($('mp3PitchRange')?.value || '1');
+
+      const voices = window.speechSynthesis.getVoices();
+      const esVoice = voices.find((v) => v.lang.startsWith('es') && /mónica|monica|lucía|lucia|helena|female|mujer/i.test(v.name))
+                   || voices.find((v) => v.lang.startsWith('es'));
+      if (esVoice) u.voice = esVoice;
+
+      u.onend = () => { $('statusMp3').textContent = 'Reproducción finalizada'; mp3IsPaused = false; };
+      u.onerror = (e) => { $('statusMp3').textContent = `Error: ${e.error || 'desconocido'}`; mp3IsPaused = false; };
+
+      window.speechSynthesis.speak(u);
+      $('statusMp3').textContent = esVoice ? `Reproduciendo con ${esVoice.name}...` : 'Reproduciendo...';
     });
 
     $('btnMp3Pause')?.addEventListener('click', () => {
       if (!('speechSynthesis' in window)) return;
-      if (window.speechSynthesis.paused) {
-        window.speechSynthesis.resume();
-        setToolProgress('progMp3', 'pctMp3', 'statusMp3', 50, 'Lectura reanudada');
-      } else if (window.speechSynthesis.speaking) {
-        window.speechSynthesis.pause();
-        setToolProgress('progMp3', 'pctMp3', 'statusMp3', 50, 'Lectura en pausa');
+      if (window.speechSynthesis.speaking) {
+        if (mp3IsPaused) { window.speechSynthesis.resume(); mp3IsPaused = false; $('statusMp3').textContent = 'Reproduciendo...'; }
+        else { window.speechSynthesis.pause(); mp3IsPaused = true; $('statusMp3').textContent = 'Pausado'; }
       }
     });
 
     $('btnMp3Stop')?.addEventListener('click', () => {
-      mp3PlaybackCancelled = true;
       if ('speechSynthesis' in window) window.speechSynthesis.cancel();
-      setToolProgress('progMp3', 'pctMp3', 'statusMp3', 0, 'Lectura detenida');
+      mp3IsPaused = false;
+      $('statusMp3').textContent = 'Detenido';
     });
 
-    let mp3MeSpeakInstance = null;
-
-    async function ensureMeSpeakVoice(voicePath) {
-      if (!mp3MeSpeakInstance) {
-        const mod = await import('https://cdn.jsdelivr.net/npm/mespeak@2.0.2/+esm');
-        mp3MeSpeakInstance = mod.default || mod;
-      }
-      if (!mp3MeSpeakReady) {
-        const cfgRes = await fetch('https://cdn.jsdelivr.net/npm/mespeak@2.0.2/src/mespeak_config.json');
-        if (!cfgRes.ok) throw new Error('No se pudo cargar la configuración de voz');
-        const cfg = await cfgRes.json();
-        mp3MeSpeakInstance.loadConfig(cfg);
-        mp3MeSpeakReady = true;
-      }
-      if (!mp3LoadedVoices.has(voicePath)) {
-        const vRes = await fetch(`https://cdn.jsdelivr.net/npm/mespeak@2.0.2/voices/${voicePath}.json`);
-        if (!vRes.ok) throw new Error(`No se pudo cargar el idioma ${voicePath}`);
-        const vData = await vRes.json();
-        mp3MeSpeakInstance.loadVoice(vData);
-        mp3LoadedVoices.add(voicePath);
-      }
-      return mp3MeSpeakInstance;
-    }
-
-    function wavArrayBufferToMp3Blob(wavBuffer) {
-      const view = new DataView(wavBuffer);
-      const sampleRate = view.getUint32(24, true);
-      const bitsPerSample = view.getUint16(34, true) || 16;
-      let offset = 12;
-      while (offset < view.byteLength - 8) {
-        const chunkId = String.fromCharCode(view.getUint8(offset), view.getUint8(offset + 1), view.getUint8(offset + 2), view.getUint8(offset + 3));
-        const chunkSize = view.getUint32(offset + 4, true);
-        if (chunkId === 'data') {
-          offset += 8;
-          break;
+    // --- Descarga MP3 con StreamElements (voces Amazon Polly) ---
+    async function generateMp3Blob(text, voiceId) {
+      // StreamElements limita a ~3000 caracteres por petición. Troceamos si hace falta.
+      const chunks = [];
+      const maxLen = 2800;
+      let rest = text;
+      while (rest.length > 0) {
+        let cut = rest.slice(0, maxLen);
+        if (rest.length > maxLen) {
+          const lastPunct = Math.max(cut.lastIndexOf('. '), cut.lastIndexOf('! '), cut.lastIndexOf('? '), cut.lastIndexOf('\n'));
+          if (lastPunct > maxLen * 0.5) cut = cut.slice(0, lastPunct + 1);
         }
-        offset += 8 + chunkSize;
+        chunks.push(cut.trim());
+        rest = rest.slice(cut.length).trim();
       }
-      const samples = bitsPerSample === 16
-        ? new Int16Array(wavBuffer, offset, Math.floor((wavBuffer.byteLength - offset) / 2))
-        : new Int16Array(0);
-      const encoder = new lamejs.Mp3Encoder(1, sampleRate, 128);
-      const mp3Chunks = [];
-      const blockSize = 1152;
-      for (let i = 0; i < samples.length; i += blockSize) {
-        const slice = samples.subarray(i, i + blockSize);
-        const mp3buf = encoder.encodeBuffer(slice);
-        if (mp3buf.length > 0) mp3Chunks.push(new Uint8Array(mp3buf));
+
+      const blobs = [];
+      for (let i = 0; i < chunks.length; i++) {
+        setToolProgress('progMp3', 'pctMp3', 'statusMp3', 10 + (i / chunks.length) * 70, `Generando MP3 (${i + 1}/${chunks.length})...`);
+        const url = `https://api.streamelements.com/kappa/v2/speech?voice=${encodeURIComponent(voiceId)}&text=${encodeURIComponent(chunks[i])}`;
+        const res = await fetch(url);
+        if (!res.ok) throw new Error(`Servicio TTS no disponible (${res.status}). Prueba de nuevo.`);
+        const b = await res.blob();
+        if (b.size < 500) throw new Error('El audio generado está vacío.');
+        blobs.push(b);
       }
-      const endBuf = encoder.flush();
-      if (endBuf.length > 0) mp3Chunks.push(new Uint8Array(endBuf));
-      return new Blob(mp3Chunks, { type: 'audio/mpeg' });
+      // Si hay varias partes, las devolvemos concatenadas (MP3 acepta concatenación simple)
+      return new Blob(blobs, { type: 'audio/mpeg' });
     }
 
-    async function generateAutoMp3(mode) {
+    async function exportarMp3(mode) {
       const text = ($('mp3TextPreview')?.value || '').trim();
-      if (!text) {
-        setToolProgress('progMp3', 'pctMp3', 'statusMp3', 0, 'Sube un PDF o escribe texto primero');
-        return;
-      }
-      if (typeof lamejs === 'undefined') {
-        setToolProgress('progMp3', 'pctMp3', 'statusMp3', 0, 'Codificador MP3 no disponible; recarga la página con conexión');
-        return;
-      }
-
+      if (!text) { setToolProgress('progMp3', 'pctMp3', 'statusMp3', 0, 'Añade texto o un PDF primero.'); return; }
+      const voiceId = $('mp3VoiceSelect')?.value || 'Lucia';
       try {
-        setToolProgress('progMp3', 'pctMp3', 'statusMp3', 20, `Preparando voz (${mp3SelectedVoice.name})...`);
-        const ms = await ensureMeSpeakVoice(mp3SelectedVoice.mespeakVoice);
-
-        const rate = Number($('mp3RateRange')?.value || 1.0);
-        const pitch = Number($('mp3PitchRange')?.value || 1.05);
-        const speedWpm = Math.round(120 * rate);
-        const pitchVal = Math.max(15, Math.min(90, Math.round(50 * pitch)));
-
-        setToolProgress('progMp3', 'pctMp3', 'statusMp3', 50, 'Sintetizando audio en tu navegador...');
-        const wavData = ms.speak(text, {
-          rawdata: 'arraybuffer',
-          speed: speedWpm,
-          pitch: pitchVal,
-          wordgap: 3,
-          variant: mp3SelectedVoice.mespeakVariant || (mp3SelectedVoice.gender === 'female' ? 'f3' : 'm3')
-        });
-        const wavBuf = wavData instanceof ArrayBuffer ? wavData : (wavData?.buffer || null);
-        if (!wavBuf || !wavBuf.byteLength) {
-          throw new Error('No se pudo sintetizar el audio');
-        }
-
-        setToolProgress('progMp3', 'pctMp3', 'statusMp3', 80, 'Codificando archivo MP3...');
-        const mp3Blob = wavArrayBufferToMp3Blob(wavBuf);
-        const baseName = mp3File ? mp3File.name.replace(/\.[^.]+$/, '') : 'Lectura_PDF';
-        await shareOrDownload(mp3Blob, `${baseName}_${mp3SelectedVoice.name}.mp3`, mode, 'statusMp3');
-        setToolProgress('progMp3', 'pctMp3', 'statusMp3', 100, `MP3 descargado (${formatBytes(mp3Blob.size)})`);
-      } catch (err) {
-        setToolProgress('progMp3', 'pctMp3', 'statusMp3', 0, `No se pudo generar el MP3: ${err?.message || 'error interno'}`);
+        setToolProgress('progMp3', 'pctMp3', 'statusMp3', 5, 'Solicitando MP3 (voz neuronal)...');
+        const blob = await generateMp3Blob(text, voiceId);
+        setToolProgress('progMp3', 'pctMp3', 'statusMp3', 90, 'MP3 recibido, guardando...');
+        const fname = `audio_${voiceId}_${new Date().toISOString().slice(0, 10)}.mp3`;
+        await shareOrDownload(blob, fname, mode, 'statusMp3');
+        setToolProgress('progMp3', 'pctMp3', 'statusMp3', 100, `MP3 listo (${(blob.size / 1024).toFixed(1)} KB)`);
+      } catch (e) {
+        console.error(e);
+        setToolProgress('progMp3', 'pctMp3', 'statusMp3', 0, `Error: ${e.message}`);
       }
     }
 
-    $('btnMp3_wa')?.addEventListener('click', () => generateAutoMp3('wa'));
-    $('btnMp3_dl')?.addEventListener('click', () => generateAutoMp3('dl'));
-    $('btnMp3_em')?.addEventListener('click', () => generateAutoMp3('em'));
+    $('btnMp3_dl')?.addEventListener('click', () => exportarMp3('dl'));
+    $('btnMp3_wa')?.addEventListener('click', () => exportarMp3('wa'));
+    $('btnMp3_em')?.addEventListener('click', () => exportarMp3('em'));
 
-    selectVoicePreset(CURATED_VOICES[0]);
+    // --- Extras ---
+    $('mp3DemoTextBtn')?.addEventListener('click', () => {
+      $('mp3TextPreview').value = 'Hola, esto es una prueba de lectura de voz natural generada por ServiPDF Pro. Puedes elegir entre diferentes voces de mujer y de hombre en español, y descargar el audio en formato MP3.';
+      updateMp3WordCount();
+    });
 
-    // ============================================================
-    // LIMPIEZA AUTOMÁTICA AL SALIR O RECARGAR
-    // ============================================================
-    window.addEventListener('pagehide', clearAllUploadedFiles);
-    window.addEventListener('beforeunload', clearAllUploadedFiles);
-    window.addEventListener('pageshow', (e) => { if (e.persisted) clearAllUploadedFiles(); });
+    $('clearMp3Btn')?.addEventListener('click', () => {
+      mp3File = null;
+      if ($('mp3TextPreview')) $('mp3TextPreview').value = '';
+      if ($('mp3FileInfo')) $('mp3FileInfo').textContent = 'Ningún archivo seleccionado';
+      if ($('mp3Pdf')) $('mp3Pdf').value = '';
+      if ($('mp3VoiceSelect')) $('mp3VoiceSelect').value = 'Lucia';
+      updateMp3WordCount();
+      setToolProgress('progMp3', 'pctMp3', 'statusMp3', 0, 'Listo');
+      if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+      mp3IsPaused = false;
+    });
 
-    clearAllUploadedFiles();
-    switchTool('merge');
-  </script>
+    updateMp3WordCount();
 
+// ============================================================
+// LIMPIEZA AUTOMÁTICA AL SALIR O RECARGAR
+// ============================================================
+window.addEventListener('pagehide', clearAllUploadedFiles);
+window.addEventListener('beforeunload', clearAllUploadedFiles);
+window.addEventListener('pageshow', (e) => { if (e.persisted) clearAllUploadedFiles(); });
+
+clearAllUploadedFiles();
+switchTool('merge');
+</script>  
 
 </body></html>
