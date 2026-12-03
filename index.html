@@ -2101,42 +2101,51 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       $('statusMp3').textContent = 'Detenido';
     });
 
-    // Descarga MP3 con StreamElements (Voces neuronales)
-    async function generateMp3Blob(text, voiceId) {
-      const chunks = [];
-      const maxLen = 2800;
-      let rest = text;
-      while (rest.length > 0) {
-        let cut = rest.slice(0, maxLen);
-        if (rest.length > maxLen) {
-          const lastPunct = Math.max(cut.lastIndexOf('. '), cut.lastIndexOf('! '), cut.lastIndexOf('? '), cut.lastIndexOf('\n'));
-          if (lastPunct > maxLen * 0.5) cut = cut.slice(0, lastPunct + 1);
-        }
-        chunks.push(cut.trim());
-        rest = rest.slice(cut.length).trim();
+    // Descarga MP3 con Microsoft Edge TTS (voces neuronales, sin API key)
+    async function generateMp3Blob(text, voiceName) {
+      const voiceMap = {
+        'Lucia': 'es-ES-LuciaNeural',
+        'Conchita': 'es-ES-ConchitaNeural',
+        'Mia': 'es-MX-MiaNeural',
+        'Penelope': 'es-US-PenelopeNeural',
+        'Lupe': 'es-US-LupeNeural',
+        'Enrique': 'es-ES-EnriqueNeural',
+        'Miguel': 'es-US-MiguelNeural'
+      };
+      const voice = voiceMap[voiceName] || 'es-ES-LuciaNeural';
+
+      const proxyUrl = 'https://corsproxy.io/?';
+      const ttsEndpoint = `https://speech.platform.bing.com/consumer/speech/synthesize/readaloud/edge/v1?TrustedClientToken=6A5AA1D4EAFF4E9FB37E23D68491D6F4&ConnectionId=${crypto.randomUUID()}&VoiceName=${voice}`;
+      const fullUrl = proxyUrl + encodeURIComponent(ttsEndpoint);
+
+      const ssml = `<speak version='1.0' xmlns='http://www.w3.org/2001/10/synthesis' xml:lang='es-ES'><voice name='${voice}'>${text}</voice></speak>`;
+
+      const response = await fetch(fullUrl, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/ssml+xml',
+          'X-Microsoft-OutputFormat': 'audio-24khz-48kbitrate-mono-mp3'
+        },
+        body: ssml
+      });
+
+      if (!response.ok) {
+        throw new Error(`El servicio de voz devolvió un error (${response.status}). Inténtalo de nuevo.`);
       }
 
-      const blobs = [];
-      for (let i = 0; i < chunks.length; i++) {
-        setToolProgress('progMp3', 'pctMp3', 'statusMp3', 10 + (i / chunks.length) * 70, `Generando MP3 (${i + 1}/${chunks.length})...`);
-        const url = `https://api.streamelements.com/kappa/v2/speech?voice=${encodeURIComponent(voiceId)}&text=${encodeURIComponent(chunks[i])}`;
-        const res = await fetch(url);
-        if (!res.ok) throw new Error(`Servicio TTS no disponible (${res.status}). Prueba de nuevo.`);
-        const b = await res.blob();
-        if (b.size < 500) throw new Error('El audio generado está vacío.');
-        blobs.push(b);
-      }
-      return new Blob(blobs, { type: 'audio/mpeg' });
+      return await response.blob();
     }
 
     async function exportarMp3(mode) {
       const text = ($('mp3TextPreview')?.value || '').trim();
       if (!text) { setToolProgress('progMp3', 'pctMp3', 'statusMp3', 0, 'Añade texto o un PDF primero.'); return; }
       const voiceId = $('mp3VoiceSelect')?.value || 'Lucia';
+
       try {
-        setToolProgress('progMp3', 'pctMp3', 'statusMp3', 5, 'Solicitando MP3 (voz neuronal)...');
+        setToolProgress('progMp3', 'pctMp3', 'statusMp3', 10, 'Generando audio con voz neuronal...');
         const blob = await generateMp3Blob(text, voiceId);
-        setToolProgress('progMp3', 'pctMp3', 'statusMp3', 90, 'MP3 recibido, guardando...');
+
+        setToolProgress('progMp3', 'pctMp3', 'statusMp3', 90, 'Audio recibido, guardando...');
         const fname = `audio_${voiceId}_${new Date().toISOString().slice(0, 10)}.mp3`;
         await shareOrDownload(blob, fname, mode, 'statusMp3');
         setToolProgress('progMp3', 'pctMp3', 'statusMp3', 100, `MP3 listo (${(blob.size / 1024).toFixed(1)} KB)`);
@@ -2145,6 +2154,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         setToolProgress('progMp3', 'pctMp3', 'statusMp3', 0, `Error: ${e.message}`);
       }
     }
+    
 
     $('btnMp3_dl')?.addEventListener('click', () => exportarMp3('dl'));
     $('btnMp3_wa')?.addEventListener('click', () => exportarMp3('wa'));
