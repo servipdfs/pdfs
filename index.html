@@ -1122,9 +1122,6 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       currentDashSummary = [];
       mp3File = null;
       mp3ExtractedText = '';
-      if ('speechSynthesis' in window) {
-        try { window.speechSynthesis.cancel(); } catch (e) {}
-      }
       if (signaturePad) signaturePad.clear();
 
       ['demoAddFiles', 'compressPdf', 'imagesFiles', 'numFolder', 'renameFolder', 'emlFolder', 'csvFiles', 'pdfPpt', 'signPdf', 'signImageInput', 'excelDashInput', 'mp3Pdf'].forEach((id) => {
