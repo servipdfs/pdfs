@@ -774,24 +774,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         </div>
       </header>
 
-      <!-- Zona de carga PDF/TXT -->
-      <div id="mp3DropZone" class="relative rounded-lg border-2 border-dashed border-light-primary/40 bg-light-surface/90 p-gutter-md flex flex-col sm:flex-row items-center justify-between gap-gutter-md transition-colors hover:bg-light-surface">
-        <div class="flex items-center gap-gutter-sm text-left">
-          <div class="w-12 h-12 rounded-lg bg-tab-mp3 text-on-tab-mp3 flex items-center justify-center shrink-0">
-            <span class="material-symbols-outlined text-headline-md">picture_as_pdf</span>
-          </div>
-          <div>
-            <p class="font-title text-title-md text-light-on-surface">Adjunta o arrastra tu PDF o TXT</p>
-            <p id="mp3FileInfo" class="font-body text-body-md text-light-on-surface-variant">Ningún archivo seleccionado</p>
-          </div>
-        </div>
-        <label for="mp3Pdf" class="px-4 py-2.5 rounded-full bg-light-primary text-light-on-primary font-label text-label-lg inline-flex items-center gap-1.5 shrink-0 cursor-pointer hover:opacity-90">
-          <span class="material-symbols-outlined text-title-md">upload_file</span>Explorar
-        </label>
-        <input type="file" id="mp3Pdf" accept=".pdf,.txt,application/pdf,text/plain" autocomplete="off" class="file-input">
-      </div>
-
-      <!-- Selector de voz para descarga MP3 -->
+     <!-- Selector de voz para descarga MP3 -->
       <div class="rounded-lg bg-light-surface/90 border border-light-outline-variant/60 p-gutter-md flex flex-col gap-gutter-sm">
         <label for="mp3VoiceSelect" class="font-label text-label-lg text-light-on-surface">Voz para descarga MP3 (neuronales en español)</label>
         <select id="mp3VoiceSelect" class="w-full rounded-lg bg-light-surface-container-lowest border border-light-outline-variant px-3 py-2 font-body text-body-md text-light-on-surface">
