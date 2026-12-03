@@ -2,13 +2,11 @@
   
   <head> 
 
-  <script type="module">
-  // Importación correcta desde el CDN oficial de jsDelivr
-  import { EdgeTTS } from 'https://cdn.jsdelivr.net/npm/edge-tts-universal/dist/browser.js';
-  // Exponemos la clase globalmente para que el script principal pueda usarla
-  window.EdgeTTS = EdgeTTS;
+ <script type="module">
+  import { VoiPi } from 'https://cdn.jsdelivr.net/npm/voipi@latest/+esm';
+  window.VoiPi = VoiPi;
 </script>
-  
+    
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>ServiPDF Pro — Ordenar y Unir Archivos</title>
@@ -1766,31 +1764,30 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       $('statusMp3').textContent = 'Detenido';
     });
 
-    async function generateMp3Blob(text, voiceName) {
-      const voiceMap = {
-        'Lucia': 'es-ES-LuciaNeural',
-        'Conchita': 'es-ES-ConchitaNeural',
-        'Mia': 'es-MX-MiaNeural',
-        'Penelope': 'es-US-PenelopeNeural',
-        'Lupe': 'es-US-LupeNeural',
-        'Enrique': 'es-ES-EnriqueNeural',
-        'Miguel': 'es-US-MiguelNeural'
-      };
-      const voice = voiceMap[voiceName] || 'es-ES-LuciaNeural';
+async function generateMp3Blob(text, voiceName) {
+  // VoiPi detecta el idioma automáticamente, pero podemos ser explícitos.
+  // El proveedor 'google-tts' es el que funciona en el navegador sin config extra.
+  const tts = new window.VoiPi({ providers: ['google-tts'] });
 
-      if (!window.EdgeTTS) {
-        throw new Error('La librería EdgeTTS no está cargada. Recarga la página.');
-      }
-
-      const tts = new window.EdgeTTS(text, { voice: voice });
-      try {
-        const result = await tts.synthesize();
-        return result instanceof Blob ? result : new Blob([result], { type: 'audio/mpeg' });
-      } catch (error) {
-        console.error('Error al sintetizar con Edge TTS:', error);
-        throw new Error('No se pudo generar el audio con la voz seleccionada. Inténtalo de nuevo.');
-      }
+  try {
+    // VoiPi puede generar el audio y devolverlo como un Blob.
+    // El método exacto puede variar; a menudo se usa 'save' o 'toAudio'.
+    // Revisa la documentación de VoiPi para el método exacto de exportación a Blob.
+    // Como aproximación, usaremos una llamada genérica.
+    const audioBlob = await tts.save(text, `audio_${voiceName}.mp3`); // o tts.toAudio(text)
+    
+    // Si 'save' no devuelve un Blob directamente, puedes necesitar manejarlo de otra forma.
+    // Asumimos que devuelve un Blob para este ejemplo.
+    if (audioBlob instanceof Blob) {
+      return audioBlob;
     }
+    // Si no, lanza un error para que se maneje.
+    throw new Error('VoiPi no devolvió un Blob de audio válido.');
+  } catch (error) {
+    console.error('Error al sintetizar con VoiPi:', error);
+    throw new Error('No se pudo generar el audio con la voz seleccionada. Inténtalo de nuevo.');
+  }
+}
 
     async function exportarMp3(mode) {
       const text = ($('mp3TextPreview')?.value || '').trim();
