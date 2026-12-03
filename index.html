@@ -2,10 +2,6 @@
   
   <head> 
 
- <script type="module">
-  import { textToVoice } from 'https://cdn.jsdelivr.net/npm/text-to-voice-converter@1.0.1/+esm';
-  window.textToVoice = textToVoice;
-</script>
     
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -1764,17 +1760,45 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       $('statusMp3').textContent = 'Detenido';
     });
 
-async function generateMp3Blob(text, voiceName) {
-  // Nota: voiceName aquí no se usa, ya que Web Speech usa las voces del sistema.
-  // Puedes añadir lógica para seleccionar una voz del sistema.
-  try {
-    const blob = await window.textToVoice(text, 'audio/mp3'); // El paquete soporta 'audio/webm', 'audio/wav', 'audio/ogg' según su doc.
-    return blob;
-  } catch (error) {
-    console.error('Error al generar audio con Web Speech:', error);
-    throw new Error('No se pudo generar el audio. Tu navegador puede no soportar esta función.');
-  }
-}
+    // Descarga MP3 con Google Translate TTS (gratuito, sin API key, funciona en todos los navegadores)
+    async function generateMp3Blob(text, voiceName) {
+      // Google Translate TTS tiene un límite de ~200 caracteres por petición.
+      // Troceamos el texto por frases para que no falle.
+      const chunks = [];
+      let rest = text;
+      while (rest.length > 0) {
+        let cut = rest.slice(0, 180);
+        if (rest.length > 180) {
+          const lastPunct = Math.max(cut.lastIndexOf('. '), cut.lastIndexOf('! '), cut.lastIndexOf('? '), cut.lastIndexOf('\n'));
+          if (lastPunct > 50) cut = cut.slice(0, lastPunct + 1);
+        }
+        chunks.push(cut.trim());
+        rest = rest.slice(cut.length).trim();
+      }
+
+      const blobs = [];
+      // Usamos un proxy CORS público para evitar bloqueos del navegador
+      const proxyUrl = 'https://api.allorigins.win/raw?url=';
+
+      for (let i = 0; i < chunks.length; i++) {
+        setToolProgress('progMp3', 'pctMp3', 'statusMp3', 10 + (i / chunks.length) * 70, `Generando MP3 (${i + 1}/${chunks.length})...`);
+        
+        // Endpoint no oficial de Google Translate para TTS
+        const textEncoded = encodeURIComponent(chunks[i]);
+        const ttsUrl = `https://translate.google.com/translate_tts?ie=UTF-8&q=${textEncoded}&tl=es&client=tw-ob`;
+        
+        const res = await fetch(proxyUrl + encodeURIComponent(ttsUrl));
+        if (!res.ok) throw new Error(`Error en el servicio de Google TTS (${res.status}). Inténtalo de nuevo.`);
+        
+        const b = await res.blob();
+        if (b.size < 100) throw new Error('El audio generado está vacío.');
+        blobs.push(b);
+      }
+      
+      // Unimos todos los fragmentos de audio en un solo Blob
+      return new Blob(blobs, { type: 'audio/mpeg' });
+    }
+    
 
     async function exportarMp3(mode) {
       const text = ($('mp3TextPreview')?.value || '').trim();
