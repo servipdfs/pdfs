@@ -1,8 +1,12 @@
 <!DOCTYPE html><html lang="es"><head> 
+
   <script type="module">
-  import { Communicate } from 'https://cdn.jsdelivr.net/npm/@twn39/edgetts-js@1.1.0/+esm';
-  window.EdgeTTSCommunicate = Communicate; // La exponemos globalmente
+  // Importamos la nueva librería desde un CDN
+  import { EdgeTTS } from 'https://cdn.jsdelivr.net/npm/universal-edge-tts@1.3.3/+esm';
+  // La exponemos globalmente para usarla en nuestro script
+  window.EdgeTTS = EdgeTTS;
 </script>
+  
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>ServiPDF Pro — Ordenar y Unir Archivos</title>
@@ -2105,7 +2109,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       $('statusMp3').textContent = 'Detenido';
     });
 
-    // Descarga MP3 con Microsoft Edge TTS (usando librería @twn39/edgetts-js)
+       // Descarga MP3 con Microsoft Edge TTS (usando librería universal-edge-tts)
     async function generateMp3Blob(text, voiceName) {
       // Mapeo de los 'value' de tu <select> a los nombres de voz de Edge TTS
       const voiceMap = {
@@ -2119,35 +2123,30 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       };
       const voice = voiceMap[voiceName] || 'es-ES-LuciaNeural';
 
-      // Creamos una instancia de Communicate con el texto y la voz deseada
-      const communicate = new window.EdgeTTSCommunicate(text, {
-        voice: voice,
-        rate: '+0%', // La librería maneja la velocidad, aquí la dejamos natural
-      });
+      // Creamos una instancia de EdgeTTS
+      const tts = new window.EdgeTTS(text, { voice: voice });
 
-      const audioChunks = [];
-      // La librería devuelve un stream de chunks de audio
-      for await (const chunk of communicate.stream()) {
-        if (chunk.type === 'audio') {
-          audioChunks.push(chunk.data);
-        }
+      try {
+        // El método synthesize devuelve una promesa que resuelve con el audio
+        const result = await tts.synthesize();
+        // El resultado suele ser un Blob o un ArrayBuffer; nos aseguramos de devolver un Blob
+        return result instanceof Blob ? result : new Blob([result], { type: 'audio/mpeg' });
+      } catch (error) {
+        console.error('Error al sintetizar con Edge TTS:', error);
+        throw new Error('No se pudo generar el audio con la voz seleccionada. Inténtalo de nuevo.');
       }
-
-      if (audioChunks.length === 0) {
-        throw new Error('La librería TTS no devolvió ningún dato de audio.');
-      }
+    }
 
       // Unimos todos los fragmentos en un solo Blob de tipo MP3
       return new Blob(audioChunks, { type: 'audio/mpeg' });
     }
 
-     async function exportarMp3(mode) {
+        async function exportarMp3(mode) {
       const text = ($('mp3TextPreview')?.value || '').trim();
       if (!text) { setToolProgress('progMp3', 'pctMp3', 'statusMp3', 0, 'Añade texto o un PDF primero.'); return; }
       const voiceId = $('mp3VoiceSelect')?.value || 'Lucia';
 
       try {
-        // La barra de progreso ahora es más simbólica, ya que el streaming es rápido
         setToolProgress('progMp3', 'pctMp3', 'statusMp3', 10, 'Generando audio con voz neuronal (Edge TTS)...');
         const blob = await generateMp3Blob(text, voiceId);
 
