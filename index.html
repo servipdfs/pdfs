@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-  <script src="https://js.puter.com/v2/"></script>
+ 
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>ServiPDF Pro — Herramientas PDF en tu navegador</title>
@@ -657,17 +657,16 @@
       <div class="rounded-lg bg-light-surface/90 border border-light-outline-variant/60 p-gutter-md flex flex-col gap-gutter-sm">
         <label for="mp3VoiceSelect" class="font-label text-label-lg text-light-on-surface">Voz para descarga MP3</label>
         <select id="mp3VoiceSelect" class="w-full rounded-lg bg-light-surface-container-lowest border border-light-outline-variant px-3 py-2 font-body text-body-md text-light-on-surface">
-          <optgroup label="♀ Mujeres en español">
-            <option value="Lucia">Lucía (España) — femenina</option>
-            <option value="Conchita">Conchita (España) — femenina</option>
-            <option value="Mia">Mía (México) — femenina</option>
-            <option value="Penelope">Penélope (US Latina) — femenina</option>
-            <option value="Lupe">Lupe (US Latina) — femenina</option>
+          <optgroup label="España">
+          <option value="es_ES-davefx-medium">Dave (España) — masculina, calidad media</option>
+          <option value="es_ES-sharvard-medium">Sharvard (España) — calidad media</option>
+          <option value="es_ES-carlfm-x_low">Carl (España) — masculina, ligera y rápida</option>
           </optgroup>
-          <optgroup label="♂ Hombres en español">
-            <option value="Enrique">Enrique (España) — masculino</option>
-            <option value="Miguel">Miguel (US Latino) — masculino</option>
-          </optgroup>
+          <optgroup label="México">
+          <option value="es_MX-claude-high">Claude (México) — femenina, alta calidad</option>
+          <option value="es_MX-ald-medium">Ald (México) — masculina</option>
+        </optgroup>
+          
         </select>
         <p class="font-body text-label-sm text-light-on-surface-variant">El texto largo se divide automáticamente en fragmentos para generar el MP3 completo sin cortes.</p>
       </div>
@@ -1359,18 +1358,58 @@
       if (current) chunks.push(current);
       return chunks;
     }
+async function generateMp3Blob(text, voiceId) {
+  // Piper TTS (WASM) en el navegador: gratis y sin servidores
+  const tts = await import('https://cdn.jsdelivr.net/npm/@mintplex-labs/piper-tts-web@1.0.4/+esm');
 
-    async function extractAudioBufferFromPuterResult(audioResult) {
-      if (!audioResult) throw new Error('Respuesta vacía');
-      if (audioResult instanceof Blob) return await audioResult.arrayBuffer();
-      if (audioResult.src) {
-        const res = await fetch(audioResult.src);
-        if (!res.ok) throw new Error('Error al leer stream de audio');
-        return await res.arrayBuffer();
-      }
-      throw new Error('Formato de audio no reconocido');
+  // 1) Descargar el modelo de voz (solo la primera vez; queda en caché del navegador)
+  setToolProgress('progMp3', 'pctMp3', 'statusMp3', 5, 'Descargando voz (solo la primera vez)...');
+  await tts.download(voiceId, (p) => {
+    if (p && p.total) {
+      setToolProgress('progMp3', 'pctMp3', 'statusMp3', 5 + (p.loaded / p.total) * 15,
+        `Descargando voz... ${Math.round((p.loaded / p.total) * 100)} %`);
     }
+  });
 
+  // 2) Sintetizar por fragmentos
+  const chunks = splitTextIntoChunks(text, 300);
+  const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  const pcmParts = [];
+  let sampleRate = 22050;
+
+  for (let i = 0; i < chunks.length; i++) {
+    setToolProgress('progMp3', 'pctMp3', 'statusMp3', 20 + (i / chunks.length) * 68,
+      `Sintetizando fragmento ${i + 1} de ${chunks.length}...`);
+    const wavBlob = await tts.predict({ text: chunks[i], voiceId });
+    const decoded = await audioCtx.decodeAudioData(await wavBlob.arrayBuffer());
+    sampleRate = decoded.sampleRate;
+    pcmParts.push(decoded.getChannelData(0).slice());
+  }
+  audioCtx.close();
+
+  // 3) Codificar a MP3 con lamejs
+  setToolProgress('progMp3', 'pctMp3', 'statusMp3', 90, 'Codificando MP3...');
+  const total = pcmParts.reduce((n, a) => n + a.length, 0);
+  const int16 = new Int16Array(total);
+  let off = 0;
+  for (const part of pcmParts) {
+    for (let i = 0; i < part.length; i++) {
+      const s = Math.max(-1, Math.min(1, part[i]));
+      int16[off++] = s < 0 ? s * 0x8000 : s * 0x7FFF;
+    }
+  }
+  const encoder = new lamejs.Mp3Encoder(1, sampleRate, 96);
+  const mp3Data = [];
+  const block = 1152;
+  for (let i = 0; i < int16.length; i += block) {
+    const buf = encoder.encodeBuffer(int16.subarray(i, i + block));
+    if (buf.length) mp3Data.push(new Uint8Array(buf));
+  }
+  const end = encoder.flush();
+  if (end.length) mp3Data.push(new Uint8Array(end));
+  return new Blob(mp3Data, { type: 'audio/mpeg' });
+}
+    
     async function generateMp3Blob(text, voiceName) {
       const langMap = {
         'Lucia': 'es-ES', 'Conchita': 'es-ES', 'Enrique': 'es-ES',
@@ -1408,7 +1447,7 @@
     async function exportarMp3(mode) {
       const text = ($('mp3TextPreview')?.value || '').trim();
       if (!text) { setToolProgress('progMp3', 'pctMp3', 'statusMp3', 0, 'Añade texto o un PDF primero.'); return; }
-      const voiceId = $('mp3VoiceSelect')?.value || 'Lucia';
+      const voiceId = $('mp3VoiceSelect')?.value || 'es_ES-davefx-medium';
 
       try {
         setToolProgress('progMp3', 'pctMp3', 'statusMp3', 10, 'Iniciando generación de audio MP3...');
