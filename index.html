@@ -1760,10 +1760,9 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       $('statusMp3').textContent = 'Detenido';
     });
 
-    // Descarga MP3 con Google Translate TTS (gratuito, sin API key, funciona en todos los navegadores)
+        // Descarga MP3 con Google Translate TTS (gratuito, sin API key)
     async function generateMp3Blob(text, voiceName) {
       // Google Translate TTS tiene un límite de ~200 caracteres por petición.
-      // Troceamos el texto por frases para que no falle.
       const chunks = [];
       let rest = text;
       while (rest.length > 0) {
@@ -1777,23 +1776,28 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       }
 
       const blobs = [];
-      // Usamos un proxy CORS público para evitar bloqueos del navegador
-      const proxyUrl = 'https://api.allorigins.win/raw?url=';
+      // Usamos un proxy CORS más fiable: cors.dev
+      const proxyUrl = 'https://proxy.cors.dev/';
 
       for (let i = 0; i < chunks.length; i++) {
         setToolProgress('progMp3', 'pctMp3', 'statusMp3', 10 + (i / chunks.length) * 70, `Generando MP3 (${i + 1}/${chunks.length})...`);
         
-        // Endpoint no oficial de Google Translate para TTS
+        // Endpoint de Google Translate TTS con el parámetro client actualizado a 'gtx'
         const textEncoded = encodeURIComponent(chunks[i]);
-        const ttsUrl = `https://translate.google.com/translate_tts?ie=UTF-8&q=${textEncoded}&tl=es&client=tw-ob`;
+        const ttsUrl = `https://translate.google.com/translate_tts?ie=UTF-8&q=${textEncoded}&tl=es&client=gtx`;
         
+        // Construimos la URL completa pasando la URL de TTS como parámetro al proxy
         const res = await fetch(proxyUrl + encodeURIComponent(ttsUrl));
-        if (!res.ok) throw new Error(`Error en el servicio de Google TTS (${res.status}). Inténtalo de nuevo.`);
+        if (!res.ok) throw new Error(`Error en el servicio de Google TTS (${res.status}).`);
         
         const b = await res.blob();
         if (b.size < 100) throw new Error('El audio generado está vacío.');
         blobs.push(b);
       }
+      
+      return new Blob(blobs, { type: 'audio/mpeg' });
+    }
+    
       
       // Unimos todos los fragmentos de audio en un solo Blob
       return new Blob(blobs, { type: 'audio/mpeg' });
