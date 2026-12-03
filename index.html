@@ -751,8 +751,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       </div>
     </div>
 
-    <!-- 11. PDF A MP3 (ESTILO NATURALREADER: VOCES CHICA/CHICO + MP3 AUTOMÁTICO) -->
-    <!-- 11. PDF A MP3 -->
+        <!-- 11. PDF A MP3 -->
     <div id="panel-mp3" class="tool-panel hidden flex-col gap-gutter-md">
       <header class="flex flex-wrap items-center justify-between gap-gutter-md">
         <div class="flex items-center gap-gutter-md">
@@ -761,7 +760,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           </div>
           <div>
             <h2 class="font-headline text-headline-md text-light-on-surface">PDF a MP3 · Lector de Voz</h2>
-            <p class="font-body text-body-md text-light-on-surface-variant">Escucha en vivo con la voz del sistema o descarga MP3 reales con voces neuronales en español.</p>
+            <p class="font-body text-body-md text-light-on-surface-variant">Escucha en vivo o descarga MP3 reales con voces neuronales en español.</p>
           </div>
         </div>
         <div class="flex items-center gap-gutter-xs">
@@ -774,9 +773,26 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         </div>
       </header>
 
-     <!-- Selector de voz para descarga MP3 -->
+      <!-- Zona de carga PDF/TXT -->
+      <div id="mp3DropZone" class="relative rounded-lg border-2 border-dashed border-light-primary/40 bg-light-surface/90 p-gutter-md flex flex-col sm:flex-row items-center justify-between gap-gutter-md transition-colors hover:bg-light-surface">
+        <div class="flex items-center gap-gutter-sm text-left">
+          <div class="w-12 h-12 rounded-lg bg-tab-mp3 text-on-tab-mp3 flex items-center justify-center shrink-0">
+            <span class="material-symbols-outlined text-headline-md">picture_as_pdf</span>
+          </div>
+          <div>
+            <p class="font-title text-title-md text-light-on-surface">Adjunta o arrastra tu PDF o TXT</p>
+            <p id="mp3FileInfo" class="font-body text-body-md text-light-on-surface-variant">Ningún archivo seleccionado</p>
+          </div>
+        </div>
+        <label for="mp3Pdf" class="px-4 py-2.5 rounded-full bg-light-primary text-light-on-primary font-label text-label-lg inline-flex items-center gap-1.5 shrink-0 cursor-pointer hover:opacity-90">
+          <span class="material-symbols-outlined text-title-md">upload_file</span>Explorar
+        </label>
+        <input type="file" id="mp3Pdf" accept=".pdf,.txt,application/pdf,text/plain" autocomplete="off" class="file-input">
+      </div>
+
+      <!-- Selector de voz para descarga MP3 -->
       <div class="rounded-lg bg-light-surface/90 border border-light-outline-variant/60 p-gutter-md flex flex-col gap-gutter-sm">
-        <label for="mp3VoiceSelect" class="font-label text-label-lg text-light-on-surface">Voz para descarga MP3 (neuronales en español)</label>
+        <label for="mp3VoiceSelect" class="font-label text-label-lg text-light-on-surface">Voz para descarga MP3</label>
         <select id="mp3VoiceSelect" class="w-full rounded-lg bg-light-surface-container-lowest border border-light-outline-variant px-3 py-2 font-body text-body-md text-light-on-surface">
           <optgroup label="♀ Mujeres en español">
             <option value="Lucia">Lucía (España) — femenina</option>
@@ -824,7 +840,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           <label for="mp3TextPreview" class="font-label text-label-sm text-light-on-surface-variant">Texto del documento (editable)</label>
           <span id="mp3WordCount" class="font-label text-label-sm text-light-on-surface-variant">0 palabras</span>
         </div>
-        <textarea id="mp3TextPreview" rows="6" placeholder="El texto del PDF aparecerá aquí automáticamente. También puedes escribir o pegar cualquier texto..." class="w-full rounded-md border border-light-outline-variant bg-light-surface px-3 py-2 font-body text-body-md text-light-on-surface"></textarea>
+        <textarea id="mp3TextPreview" rows="6" placeholder="El texto del PDF aparecerá aquí automáticamente..." class="w-full rounded-md border border-light-outline-variant bg-light-surface px-3 py-2 font-body text-body-md text-light-on-surface"></textarea>
       </div>
 
       <!-- Progreso -->
@@ -838,103 +854,6 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         <button type="button" id="btnMp3_wa" class="py-3 px-gutter-md rounded-full bg-success text-on-success font-label text-label-lg flex items-center justify-center gap-gutter-xs"><span class="material-symbols-outlined text-title-md">chat</span>Enviar MP3 por WhatsApp</button>
         <button type="button" id="btnMp3_dl" class="py-3 px-gutter-md rounded-full bg-light-primary text-light-on-primary font-label text-label-lg flex items-center justify-center gap-gutter-xs"><span class="material-symbols-outlined text-title-md">download</span>Descargar MP3</button>
         <button type="button" id="btnMp3_em" class="py-3 px-gutter-md rounded-full bg-light-inverse-surface text-light-inverse-on-surface font-label text-label-lg flex items-center justify-center gap-gutter-xs"><span class="material-symbols-outlined text-title-md">mail</span>Enviar por Email</button>
-      </div>
-    </div>
-    
-
-      <!-- Zona de carga PDF (clic + botón explorar + arrastrar y soltar) -->
-      <div id="mp3DropZone" class="relative rounded-lg border-2 border-dashed border-light-primary/40 bg-light-surface/90 p-gutter-md flex flex-col sm:flex-row items-center justify-between gap-gutter-md transition-colors hover:bg-light-surface">
-        <div class="flex items-center gap-gutter-sm text-left">
-          <div class="w-12 h-12 rounded-lg bg-tab-mp3 text-on-tab-mp3 flex items-center justify-center shrink-0">
-            <span class="material-symbols-outlined text-headline-md">picture_as_pdf</span>
-          </div>
-          <div>
-            <p class="font-title text-title-md text-light-on-surface">Adjunta o arrastra tu archivo PDF (o TXT)</p>
-            <p id="mp3FileInfo" class="font-body text-body-md text-light-on-surface-variant">Ningún archivo seleccionado — el texto se volcará abajo automáticamente</p>
-          </div>
-        </div>
-        <label for="mp3Pdf" id="mp3BrowseBtn" class="px-4 py-2.5 rounded-full bg-light-primary text-light-on-primary font-label text-label-lg inline-flex items-center gap-1.5 shrink-0 cursor-pointer hover:opacity-90">
-          <span class="material-symbols-outlined text-title-md">upload_file</span>Explorar PDF
-        </label>
-        <input type="file" id="mp3Pdf" accept=".pdf,.txt,application/pdf,text/plain" autocomplete="off" class="file-input">
-      </div>
-
-      <!-- Barra de voz activa + Menú de tipos de voces estilo NaturalReader -->
-      <div class="rounded-lg bg-light-surface/90 border border-light-outline-variant/60 p-gutter-md flex flex-col gap-gutter-sm">
-        <div class="flex flex-wrap items-center justify-between gap-gutter-sm pb-2 border-b border-light-outline-variant/40">
-          <div class="flex items-center gap-gutter-sm">
-            <div id="mp3ActiveAvatar" class="w-10 h-10 rounded-full bg-tab-mp3 text-on-tab-mp3 font-headline text-title-md flex items-center justify-center shrink-0">L</div>
-            <div>
-              <div class="flex items-center gap-1.5">
-                <span id="mp3ActiveVoiceName" class="font-title text-title-md text-light-on-surface">Lucía</span>
-                <span id="mp3ActiveVoiceBadge" class="px-2 py-0.5 rounded-full bg-tab-mp3 text-on-tab-mp3 font-label text-label-sm">Chica · ES-ES</span>
-              </div>
-              <p id="mp3ActiveVoiceDesc" class="font-body text-label-sm text-light-on-surface-variant">Voz femenina cálida y amigable · Lectura natural</p>
-            </div>
-          </div>
-          <button type="button" id="toggleVoiceMenuBtn" class="px-3.5 py-2 rounded-full bg-light-surface-container text-light-on-surface font-label text-label-sm inline-flex items-center gap-1.5 hover:bg-light-surface-container-high">
-            <span class="material-symbols-outlined text-body-md">graphic_eq</span>
-            <span id="toggleVoiceMenuLabel">Elegir voz (16+ voces)</span>
-          </button>
-        </div>
-
-        <!-- Catálogo visual de voces (Chicas, Chicos, Idiomas) -->
-        <div id="mp3VoiceMenu" class="flex flex-col gap-gutter-sm rounded-lg bg-light-surface-container-low/80 border border-light-outline-variant/50 p-gutter-sm">
-          <div class="flex flex-wrap items-center justify-between gap-gutter-xs">
-            <div class="flex flex-wrap items-center gap-1.5" id="mp3VoiceFilters">
-              <button type="button" data-vfilter="all" class="voice-filter-btn px-2.5 py-1 rounded-full bg-light-primary text-light-on-primary font-label text-label-sm">Todas</button>
-              <button type="button" data-vfilter="female" class="voice-filter-btn px-2.5 py-1 rounded-full bg-light-surface-container text-light-on-surface font-label text-label-sm">Chicas (Mujer)</button>
-              <button type="button" data-vfilter="male" class="voice-filter-btn px-2.5 py-1 rounded-full bg-light-surface-container text-light-on-surface font-label text-label-sm">Chicos (Hombre)</button>
-              <button type="button" data-vfilter="es" class="voice-filter-btn px-2.5 py-1 rounded-full bg-light-surface-container text-light-on-surface font-label text-label-sm">Español</button>
-              <button type="button" data-vfilter="en" class="voice-filter-btn px-2.5 py-1 rounded-full bg-light-surface-container text-light-on-surface font-label text-label-sm">Inglés / Otros</button>
-            </div>
-            <input id="mp3VoiceSearch" type="search" placeholder="Buscar voz o acento..." class="rounded-full border border-light-outline-variant bg-light-surface px-3 py-1 font-body text-label-sm text-light-on-surface w-full sm:w-52">
-          </div>
-          <div id="mp3VoiceGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2"></div>
-        </div>
-
-        <!-- Controles de reproducción y tono -->
-        <div class="grid grid-cols-1 md:grid-cols-12 gap-gutter-sm items-center pt-1">
-          <div class="md:col-span-6 flex flex-wrap items-center gap-1.5">
-            <button type="button" id="btnMp3Play" class="px-4 py-2 rounded-full bg-tab-mp3 text-on-tab-mp3 font-label text-label-lg inline-flex items-center gap-1.5 hover:opacity-90">
-              <span class="material-symbols-outlined text-title-md">play_arrow</span>Escuchar ahora
-            </button>
-            <button type="button" id="btnMp3Pause" class="px-3.5 py-2 rounded-full bg-light-surface-container text-light-on-surface font-label text-label-sm inline-flex items-center gap-1 hover:bg-light-surface-container-high">
-              <span class="material-symbols-outlined text-body-md">pause</span>Pausar / Seguir
-            </button>
-            <button type="button" id="btnMp3Stop" class="px-3.5 py-2 rounded-full bg-light-error-container text-light-on-error-container font-label text-label-sm inline-flex items-center gap-1 hover:opacity-90">
-              <span class="material-symbols-outlined text-body-md">stop</span>Detener
-            </button>
-          </div>
-          <div class="md:col-span-3">
-            <label for="mp3RateRange" class="block font-label text-label-sm text-light-on-surface-variant">Velocidad: <span id="mp3RateVal">1.0x</span></label>
-            <input id="mp3RateRange" type="range" min="0.75" max="1.5" step="0.05" value="1.0" class="w-full accent-light-primary">
-          </div>
-          <div class="md:col-span-3">
-            <label for="mp3PitchRange" class="block font-label text-label-sm text-light-on-surface-variant">Tono: <span id="mp3PitchVal">1.05</span></label>
-            <input id="mp3PitchRange" type="range" min="0.8" max="1.25" step="0.05" value="1.05" class="w-full accent-light-primary">
-          </div>
-        </div>
-
-        <!-- Texto volcado del PDF -->
-        <div>
-          <div class="flex items-center justify-between mb-1">
-            <label for="mp3TextPreview" class="font-label text-label-sm text-light-on-surface-variant">Texto del documento (editable antes de escuchar o descargar MP3)</label>
-            <span id="mp3WordCount" class="font-label text-label-sm text-light-on-surface-variant">0 palabras</span>
-          </div>
-          <textarea id="mp3TextPreview" rows="6" placeholder="Al seleccionar un PDF arriba, su texto aparecerá aquí automáticamente. También puedes pegar o escribir cualquier texto..." class="w-full rounded-md border border-light-outline-variant bg-light-surface px-3 py-2 font-body text-body-md text-light-on-surface"></textarea>
-        </div>
-      </div>
-
-      <div class="rounded-lg bg-light-surface/90 p-gutter-sm border border-light-outline-variant/60">
-        <div class="flex justify-between font-label text-label-sm mb-1"><span id="statusMp3">Listo</span><span id="pctMp3">0%</span></div>
-        <div class="w-full h-2 rounded-full bg-light-surface-container-high overflow-hidden"><div id="progMp3" class="h-full bg-light-primary transition-all" style="width:0%"></div></div>
-      </div>
-
-      <div class="grid grid-cols-1 sm:grid-cols-3 gap-gutter-sm">
-        <button type="button" id="btnMp3_wa" class="py-3 px-gutter-md rounded-full bg-success text-on-success font-label text-label-lg flex items-center justify-center gap-gutter-xs"><span class="material-symbols-outlined text-title-md">chat</span>Enviar MP3 por WhatsApp</button>
-        <button type="button" id="btnMp3_dl" class="py-3 px-gutter-md rounded-full bg-light-primary text-light-on-primary font-label text-label-lg flex items-center justify-center gap-gutter-xs"><span class="material-symbols-outlined text-title-md">download</span>Descargar MP3 automático</button>
-        <button type="button" id="btnMp3_em" class="py-3 px-gutter-md rounded-full bg-light-inverse-surface text-light-inverse-on-surface font-label text-label-lg flex items-center justify-center gap-gutter-xs"><span class="material-symbols-outlined text-title-md">mail</span>Enviar MP3 por Email</button>
       </div>
     </div>
   </section>
@@ -2089,11 +2008,8 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
     $('btnDash_dl').addEventListener('click', () => exportDashboardPdf('dl'));
     $('btnDash_em').addEventListener('click', () => exportDashboardPdf('em'));
 
-    // ============================================================
-    // 11. PDF A MP3 (ESTILO NATURALREADER: VOCES CHICA/CHICO + MP3 AUTOMÁTICO)
-    // ============================================================
-       // ============================================================
-    // 11. PDF A MP3 (preview con speechSynthesis + descarga con Polly/StreamElements)
+      // ============================================================
+    // 11. PDF A MP3
     // ============================================================
     let mp3IsPaused = false;
 
@@ -2140,7 +2056,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
     $('mp3RateRange')?.addEventListener('input', (e) => { if ($('mp3RateVal')) $('mp3RateVal').textContent = `${parseFloat(e.target.value).toFixed(1)}x`; });
     $('mp3PitchRange')?.addEventListener('input', (e) => { if ($('mp3PitchVal')) $('mp3PitchVal').textContent = parseFloat(e.target.value).toFixed(1); });
 
-    // --- Reproducción en vivo (speechSynthesis) ---
+    // Reproducción en vivo
     $('btnMp3Play')?.addEventListener('click', () => {
       const text = ($('mp3TextPreview')?.value || '').trim();
       if (!text) { $('statusMp3').textContent = 'Añade texto o un PDF primero.'; return; }
@@ -2185,9 +2101,8 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       $('statusMp3').textContent = 'Detenido';
     });
 
-    // --- Descarga MP3 con StreamElements (voces Amazon Polly) ---
+    // Descarga MP3 con StreamElements (Voces neuronales)
     async function generateMp3Blob(text, voiceId) {
-      // StreamElements limita a ~3000 caracteres por petición. Troceamos si hace falta.
       const chunks = [];
       const maxLen = 2800;
       let rest = text;
@@ -2211,7 +2126,6 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         if (b.size < 500) throw new Error('El audio generado está vacío.');
         blobs.push(b);
       }
-      // Si hay varias partes, las devolvemos concatenadas (MP3 acepta concatenación simple)
       return new Blob(blobs, { type: 'audio/mpeg' });
     }
 
@@ -2236,7 +2150,6 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
     $('btnMp3_wa')?.addEventListener('click', () => exportarMp3('wa'));
     $('btnMp3_em')?.addEventListener('click', () => exportarMp3('em'));
 
-    // --- Extras ---
     $('mp3DemoTextBtn')?.addEventListener('click', () => {
       $('mp3TextPreview').value = 'Hola, esto es una prueba de lectura de voz natural generada por ServiPDF Pro. Puedes elegir entre diferentes voces de mujer y de hombre en español, y descargar el audio en formato MP3.';
       updateMp3WordCount();
@@ -2255,7 +2168,6 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
     });
 
     updateMp3WordCount();
-
 // ============================================================
 // LIMPIEZA AUTOMÁTICA AL SALIR O RECARGAR
 // ============================================================
