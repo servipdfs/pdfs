@@ -157,7 +157,7 @@
   </header>
 
   <!-- PRIMERA PÁGINA: PORTADA CON LAS 11 FUNCIONES -->
-  <section id="portadaView" class="w-full max-w-5xl rounded-xl bg-light-surface-container-lowest/90 backdrop-blur-xl border border-light-outline-variant/70 p-gutter-lg shadow-xl flex flex-col gap-gutter-md">
+  <section id="portadaView"[cite: 2] class="w-full max-w-5xl rounded-xl bg-light-surface-container-lowest/90 backdrop-blur-xl border border-light-outline-variant/70 p-gutter-lg shadow-xl flex flex-col gap-gutter-md">
     <div class="flex flex-wrap items-center justify-between gap-gutter-sm">
       <div>
         <h1 class="font-headline text-headline-md text-light-on-surface">Elige una herramienta (11 funciones)</h1>
@@ -212,7 +212,7 @@
     </div>
   </section>
 
-  <!-- ESPACIO DE TRABAJO (oculto al inicio hasta elegir herramienta) -->
+  <!-- ESPACIO DE TRABAJO -->
   <section id="mergeWorkspace" class="hidden rounded-xl bg-blue-glass/75 backdrop-blur-xl border border-blue-glass-border p-gutter-lg md:p-gutter-xl shadow-2xl max-w-5xl w-full text-on-blue-glass flex-col gap-gutter-lg">
 
     <!-- PANEL 1: Comprimir PDF -->
@@ -614,7 +614,7 @@
       </div>
     </div>
 
-    <!-- PANEL 11: PDF A MP3 (CORREGIDO) -->
+    <!-- PANEL 11: PDF A MP3 -->
     <div id="panel-mp3" class="tool-panel hidden flex-col gap-gutter-md">
       <header class="flex flex-wrap items-center justify-between gap-gutter-md">
         <div class="flex items-center gap-gutter-md">
@@ -1229,7 +1229,7 @@
     });
 
     // ============================================================
-    // 11. PDF A MP3 — SOLUCIÓN CORREGIDA SIN ERROR DE VOZ
+    // 11. PDF A MP3 (CORREGIDO Y COMPLETO)
     // ============================================================
     let mp3IsPaused = false;
 
@@ -1264,4 +1264,191 @@
           setToolProgress('progMp3', 'pctMp3', 'statusMp3', 100, `Texto extraído (${text.split(/\s+/).filter(Boolean).length} palabras)`);
         } else {
           $('mp3TextPreview').value = await file.text();
-          setToolProgress('progMp3', 'pctMp3', 'statusMp3',
+          setToolProgress('progMp3', 'pctMp3', 'statusMp3', 100, 'Texto cargado');
+        }
+        updateMp3WordCount();
+      } catch (e) {
+        setToolProgress('progMp3', 'pctMp3', 'statusMp3', 0, `Error: ${e.message}`);
+      }
+    });
+
+    $('mp3TextPreview')?.addEventListener('input', updateMp3WordCount);
+    $('mp3RateRange')?.addEventListener('input', (e) => { if ($('mp3RateVal')) $('mp3RateVal').textContent = `${parseFloat(e.target.value).toFixed(1)}x`; });
+    $('mp3PitchRange')?.addEventListener('input', (e) => { if ($('mp3PitchVal')) $('mp3PitchVal').textContent = parseFloat(e.target.value).toFixed(1); });
+
+    $('btnMp3Play')?.addEventListener('click', () => {
+      const text = ($('mp3TextPreview')?.value || '').trim();
+      if (!text) { $('statusMp3').textContent = 'Añade texto o un PDF primero.'; return; }
+      if (!('speechSynthesis' in window)) { $('statusMp3').textContent = 'Tu navegador no soporta síntesis de voz.'; return; }
+
+      if (mp3IsPaused && window.speechSynthesis.paused) {
+        window.speechSynthesis.resume();
+        mp3IsPaused = false;
+        $('statusMp3').textContent = 'Reproduciendo...';
+        return;
+      }
+
+      window.speechSynthesis.cancel();
+      const chunks = splitTextIntoChunks(text, 220);
+      const voices = window.speechSynthesis.getVoices();
+      const esVoice = voices.find((v) => v.lang.startsWith('es') && /mónica|monica|lucía|lucia|helena|female|mujer/i.test(v.name))
+                   || voices.find((v) => v.lang.startsWith('es'));
+
+      let idx = 0;
+      function speakNext() {
+        if (idx >= chunks.length) {
+          $('statusMp3').textContent = 'Reproducción finalizada';
+          mp3IsPaused = false;
+          return;
+        }
+        const u = new SpeechSynthesisUtterance(chunks[idx]);
+        u.lang = 'es-ES';
+        u.rate = parseFloat($('mp3RateRange')?.value || '1');
+        u.pitch = parseFloat($('mp3PitchRange')?.value || '1');
+        if (esVoice) u.voice = esVoice;
+        u.onend = () => { idx++; speakNext(); };
+        u.onerror = () => { mp3IsPaused = false; };
+        window.speechSynthesis.speak(u);
+      }
+
+      speakNext();
+      $('statusMp3').textContent = esVoice ? `Reproduciendo con ${esVoice.name}...` : 'Reproduciendo...';
+    });
+
+    $('btnMp3Pause')?.addEventListener('click', () => {
+      if (!('speechSynthesis' in window)) return;
+      if (window.speechSynthesis.speaking) {
+        if (mp3IsPaused) { window.speechSynthesis.resume(); mp3IsPaused = false; $('statusMp3').textContent = 'Reproduciendo...'; }
+        else { window.speechSynthesis.pause(); mp3IsPaused = true; $('statusMp3').textContent = 'Pausado'; }
+      }
+    });
+
+    $('btnMp3Stop')?.addEventListener('click', () => {
+      if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+      mp3IsPaused = false;
+      $('statusMp3').textContent = 'Detenido';
+    });
+
+    function splitTextIntoChunks(text, maxLen = 180) {
+      const clean = text.replace(/\s+/g, ' ').trim();
+      const sentences = clean.match(/[^.!?]+[.!?]*/g) || [clean];
+      const chunks = [];
+      let current = '';
+
+      for (const s of sentences) {
+        if ((current + ' ' + s).trim().length <= maxLen) {
+          current = (current + ' ' + s).trim();
+        } else {
+          if (current) chunks.push(current);
+          if (s.length <= maxLen) {
+            current = s.trim();
+          } else {
+            const words = s.trim().split(' ');
+            current = '';
+            for (const w of words) {
+              if ((current + ' ' + w).trim().length <= maxLen) {
+                current = (current + ' ' + w).trim();
+              } else {
+                if (current) chunks.push(current);
+                current = w;
+              }
+            }
+          }
+        }
+      }
+      if (current) chunks.push(current);
+      return chunks;
+    }
+
+    async function extractAudioBufferFromPuterResult(audioResult) {
+      if (!audioResult) throw new Error('Respuesta vacía');
+      if (audioResult instanceof Blob) return await audioResult.arrayBuffer();
+      if (audioResult.src) {
+        const res = await fetch(audioResult.src);
+        if (!res.ok) throw new Error('Error al leer stream de audio');
+        return await res.arrayBuffer();
+      }
+      throw new Error('Formato de audio no reconocido');
+    }
+
+    async function generateMp3Blob(text, voiceName) {
+      const langMap = {
+        'Lucia': 'es-ES', 'Conchita': 'es-ES', 'Enrique': 'es-ES',
+        'Mia': 'es-MX', 'Penelope': 'es-US', 'Lupe': 'es-US', 'Miguel': 'es-US'
+      };
+      const lang = langMap[voiceName] || 'es-ES';
+
+      if (typeof puter !== 'undefined' && puter.ai && typeof puter.ai.txt2speech === 'function') {
+        try {
+          const puterChunks = splitTextIntoChunks(text, 1500);
+          const buffers = [];
+          for (let i = 0; i < puterChunks.length; i++) {
+            setToolProgress('progMp3', 'pctMp3', 'statusMp3', 15 + ((i / puterChunks.length) * 75), `Generando bloque ${i + 1} de ${puterChunks.length}...`);
+            const audioObj = await puter.ai.txt2speech(puterChunks[i], { voice: voiceName, engine: 'neural', language: lang });
+            buffers.push(await extractAudioBufferFromPuterResult(audioObj));
+          }
+          return new Blob(buffers, { type: 'audio/mpeg' });
+        } catch (puterErr) {
+          console.warn('Puter.js no disponible, usando motor de respaldo:', puterErr);
+        }
+      }
+
+      const ttsChunks = splitTextIntoChunks(text, 180);
+      const mp3Buffers = [];
+      for (let i = 0; i < ttsChunks.length; i++) {
+        setToolProgress('progMp3', 'pctMp3', 'statusMp3', 15 + ((i / ttsChunks.length) * 75), `Sintetizando fragmento ${i + 1} de ${ttsChunks.length}...`);
+        const url = `https://translate.googleapis.com/translate_tts?ie=UTF-8&q=${encodeURIComponent(ttsChunks[i])}&tl=${encodeURIComponent(lang)}&client=gtx`;
+        const resp = await fetch(url);
+        if (!resp.ok) throw new Error('No se pudo conectar con el servicio de voz.');
+        mp3Buffers.push(await resp.arrayBuffer());
+      }
+      return new Blob(mp3Buffers, { type: 'audio/mpeg' });
+    }
+
+    async function exportarMp3(mode) {
+      const text = ($('mp3TextPreview')?.value || '').trim();
+      if (!text) { setToolProgress('progMp3', 'pctMp3', 'statusMp3', 0, 'Añade texto o un PDF primero.'); return; }
+      const voiceId = $('mp3VoiceSelect')?.value || 'Lucia';
+
+      try {
+        setToolProgress('progMp3', 'pctMp3', 'statusMp3', 10, 'Iniciando generación de audio MP3...');
+        const blob = await generateMp3Blob(text, voiceId);
+        const baseName = mp3File ? mp3File.name.replace(/\.[^.]+$/, '') : `audio_${voiceId}`;
+        const fname = `${baseName}_${voiceId}.mp3`;
+        await shareOrDownload(blob, fname, mode, 'statusMp3');
+        setToolProgress('progMp3', 'pctMp3', 'statusMp3', 100, `MP3 listo: ${fname}`);
+      } catch (e) {
+        console.error(e);
+        setToolProgress('progMp3', 'pctMp3', 'statusMp3', 0, `Error: ${e.message}`);
+      }
+    }
+
+    $('btnMp3_dl')?.addEventListener('click', () => exportarMp3('dl'));
+    $('btnMp3_wa')?.addEventListener('click', () => exportarMp3('wa'));
+    $('btnMp3_em')?.addEventListener('click', () => exportarMp3('em'));
+
+    $('mp3DemoTextBtn')?.addEventListener('click', () => {
+      $('mp3TextPreview').value = 'Hola, esto es una prueba de lectura de voz natural generada por ServiPDF Pro. Puedes elegir entre diferentes voces en español y descargar el audio completo en formato MP3.';
+      updateMp3WordCount();
+    });
+
+    $('clearMp3Btn')?.addEventListener('click', () => {
+      mp3File = null;
+      if ($('mp3TextPreview')) $('mp3TextPreview').value = '';
+      if ($('mp3FileInfo')) $('mp3FileInfo').textContent = 'Ningún archivo seleccionado';
+      if ($('mp3Pdf')) $('mp3Pdf').value = '';
+      updateMp3WordCount();
+      setToolProgress('progMp3', 'pctMp3', 'statusMp3', 0, 'Listo');
+      if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+      mp3IsPaused = false;
+    });
+
+    // ============================================================
+    // INICIALIZACIÓN
+    // ============================================================
+    window.addEventListener('pagehide', clearAllUploadedFiles);
+    clearAllUploadedFiles();
+    showPortada(true);
+  </script>
+</body>
+</html>
